@@ -1,5 +1,5 @@
 """
-beacon URL Configuration.
+orbis URL Configuration.
 Routes all API traffic to the correct service app.
 """
 from django.contrib import admin

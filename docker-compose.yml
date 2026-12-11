@@ -30,10 +30,10 @@ services:
       - "6379:6379"
 
   backend:
-    build: ./beacon/backend
-    command: daphne -b 0.0.0.0 -p 8000 beacon.asgi:application
+    build: ./orbis/backend
+    command: daphne -b 0.0.0.0 -p 8000 orbis.asgi:application
     env_file:
-      - ./beacon/backend/.env
+      - ./orbis/backend/.env
     depends_on:
       - pgbouncer
       - redis
@@ -41,37 +41,37 @@ services:
       - "8000:8000"
 
   celery-llm:
-    build: ./beacon/backend
-    command: celery -A beacon worker -Q llm_queue -c 2 --loglevel=info
+    build: ./orbis/backend
+    command: celery -A orbis worker -Q llm_queue -c 2 --loglevel=info
     env_file:
-      - ./beacon/backend/.env
+      - ./orbis/backend/.env
     depends_on:
       - backend
       - redis
 
   celery-embeddings:
-    build: ./beacon/backend
-    command: celery -A beacon worker -Q embedding_queue -c 4 --loglevel=info
+    build: ./orbis/backend
+    command: celery -A orbis worker -Q embedding_queue -c 4 --loglevel=info
     env_file:
-      - ./beacon/backend/.env
+      - ./orbis/backend/.env
     depends_on:
       - backend
       - redis
 
   celery-default:
-    build: ./beacon/backend
-    command: celery -A beacon worker -Q default -c 4 --loglevel=info
+    build: ./orbis/backend
+    command: celery -A orbis worker -Q default -c 4 --loglevel=info
     env_file:
-      - ./beacon/backend/.env
+      - ./orbis/backend/.env
     depends_on:
       - backend
       - redis
 
   celery-beat:
-    build: ./beacon/backend
-    command: celery -A beacon beat --loglevel=info
+    build: ./orbis/backend
+    command: celery -A orbis beat --loglevel=info
     env_file:
-      - ./beacon/backend/.env
+      - ./orbis/backend/.env
     depends_on:
       - backend
       - redis
@@ -80,7 +80,7 @@ services:
     image: nginx:1.27-alpine
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./beacon/frontend/dist:/usr/share/nginx/html:ro
+      - ./orbis/frontend/dist:/usr/share/nginx/html:ro
     depends_on:
       - backend
     ports:

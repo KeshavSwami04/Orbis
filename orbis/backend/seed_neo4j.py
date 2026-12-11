@@ -10,7 +10,7 @@ Creates:
   - A few MENTORED_BY edges
 
 Usage:
-    cd beacon/backend
+    cd orbis/backend
     python seed_neo4j.py
 """
 
@@ -19,7 +19,7 @@ import sys
 import random
 import uuid
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'beacon.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'orbis.settings')
 
 import django
 django.setup()

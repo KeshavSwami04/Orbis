@@ -14,7 +14,7 @@ import sys
 import os
 import uuid
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'beacon.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'orbis.settings')
 import django
 django.setup()
 

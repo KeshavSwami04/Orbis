@@ -1,5 +1,5 @@
 """
-Django settings for beacon project.
+Django settings for orbis project.
 """
 import os
 from datetime import timedelta
@@ -74,7 +74,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'beacon.urls'
+ROOT_URLCONF = 'orbis.urls'
 
 TEMPLATES = [
     {
@@ -92,8 +92,8 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'beacon.wsgi.application'
-ASGI_APPLICATION = 'beacon.asgi.application'
+WSGI_APPLICATION = 'orbis.wsgi.application'
+ASGI_APPLICATION = 'orbis.asgi.application'
 
 USE_SQLITE = _env_bool('USE_SQLITE', default=False)
 if USE_SQLITE:

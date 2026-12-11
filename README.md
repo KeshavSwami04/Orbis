@@ -87,9 +87,9 @@ Students entering college often struggle to find reliable, domain-specific guida
 ## 📁 Project Structure
 
 ```
-beacon/
+orbis/
 ├── backend/                        # Django project root
-│   ├── beacon/                     # Django settings, URLs, WSGI, ASGI, Celery
+│   ├── orbis/                      # Django settings, URLs, WSGI, ASGI, Celery
 │   │   ├── settings.py
 │   │   ├── urls.py
 │   │   ├── asgi.py
@@ -147,14 +147,14 @@ Orbis can run **independently in Local Demo Mode** using SQLite and in-process f
 
 ### Prerequisites
 
-- **Python 3.11** (recommended; matches `beacon/backend/Dockerfile`)
+- **Python 3.11** (recommended; matches `orbis/backend/Dockerfile`)
 - **Node.js 18+** and **npm**
 - *Optional (for full production functionality)*: PostgreSQL 16 + PgBouncer, Redis 7, Neo4j 5 / Aura, Pinecone, Google Gemini API key, Google OAuth Client ID
 
 ### 1. Backend Setup (Python 3.11 + SQLite Local Demo)
 
 ```bash
-cd beacon/backend
+cd orbis/backend
 python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
@@ -163,7 +163,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-For an independent local demo (no external credentials or services), set these values in `beacon/backend/.env`:
+For an independent local demo (no external credentials or services), set these values in `orbis/backend/.env`:
 
 ```env
 SECRET_KEY=<generate-a-long-random-secret>
@@ -188,7 +188,7 @@ python manage.py runserver 127.0.0.1:8000
 ### 2. Frontend Setup (React 18 + Vite)
 
 ```bash
-cd beacon/frontend
+cd orbis/frontend
 npm ci
 npm run dev                     # Starts at http://localhost:3000 (proxies /api to :8000)
 ```
@@ -201,9 +201,9 @@ When `DEBUG=False` (default in production):
 - Run Celery workers and Beat alongside `docker-compose.yml`:
 
 ```bash
-cd beacon/backend
-celery -A beacon worker -Q default,embedding_queue,llm_queue --loglevel=info
-celery -A beacon beat --loglevel=info
+cd orbis/backend
+celery -A orbis worker -Q default,embedding_queue,llm_queue --loglevel=info
+celery -A orbis beat --loglevel=info
 ```
 
 ### Real Functionality vs. Development-Only Fallbacks
@@ -235,18 +235,18 @@ celery -A beacon beat --loglevel=info
 | `internal/users/` | Internal Auth | Service-to-service user lookups (`X-Internal-Secret`) |
 | `internal/profile/` | Internal Profile | Service-to-service profile lookups (`X-Internal-Secret`) |
 
-> Full JSON schemas for all requests/responses are documented in [`beacon/shared/schemas.md`](beacon/shared/schemas.md).
+> Full JSON schemas for all requests/responses are documented in [`orbis/shared/schemas.md`](orbis/shared/schemas.md).
 
 ---
 
 ## 🧪 Testing
 
 ```bash
-cd beacon/backend
+cd orbis/backend
 pytest -v
 ```
 
-`pytest.ini` targets the isolated Django test suite under `beacon/backend/tests/` (`test_security_and_models.py`, `test_local_demo_mode.py`) using SQLite and mocks for external services. Legacy imperative scripts (`test_neo4j.py`, etc.) are excluded from automatic discovery and require explicit opt-in flags.
+`pytest.ini` targets the isolated Django test suite under `orbis/backend/tests/` (`test_security_and_models.py`, `test_local_demo_mode.py`) using SQLite and mocks for external services. Legacy imperative scripts (`test_neo4j.py`, etc.) are excluded from automatic discovery and require explicit opt-in flags.
 
 ---
 

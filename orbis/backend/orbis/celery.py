@@ -3,9 +3,9 @@ import os
 from celery import Celery
 from django.test.signals import setting_changed
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'beacon.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'orbis.settings')
 
-app = Celery('beacon')
+app = Celery('orbis')
 app.config_from_object('django.conf:settings', namespace='CELERY')
 app.autodiscover_tasks()
 

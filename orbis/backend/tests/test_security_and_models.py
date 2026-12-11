@@ -14,7 +14,7 @@ from apps.auth_service.models import Achievement, User
 from apps.direct_messaging_service.models import ChatRequest
 from apps.query_orchestrator.models import Query, SeniorQueryAssignment
 from apps.query_orchestrator.orchestrator import QueryOrchestrator
-from beacon.asgi import application
+from orbis.asgi import application
 
 
 class ModelIndexTests(TestCase):

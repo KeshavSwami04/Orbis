@@ -15,7 +15,7 @@ import sys
 import os
 
 # Ensure Django settings are loaded
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'beacon.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'orbis.settings')
 import django
 django.setup()
 
