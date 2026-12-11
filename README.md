@@ -1,173 +1,188 @@
 <div align="center">
-
-# 🪐 ORBIS
-
-### AI-Powered Peer Mentorship Platform
-
-*Connecting students with experienced seniors through intelligent matching, trust-scored advice, and AI-augmented query resolution.*
-
-[![Django](https://img.shields.io/badge/Django-4.2-092E20?style=for-the-badge&logo=django)](https://www.djangoproject.com/)
-[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
-[![Neo4j](https://img.shields.io/badge/Neo4j-5-4581C3?style=for-the-badge&logo=neo4j)](https://neo4j.com/)
-[![Gemini](https://img.shields.io/badge/Google_Gemini-AI-4285F4?style=for-the-badge&logo=google)](https://ai.google.dev/)
-
+  <img src="orbis/frontend/public/orbis-favicon.svg" width="56" height="56" alt="Orbis emblem" />
+  <h1>Orbis</h1>
+  <p><strong>Trust-weighted peer mentorship and AI-augmented query orchestration platform.</strong></p>
+  <p>
+    Orbis connects university students with verified senior mentors using domain-graph matching,
+    five-factor trust scoring, and multi-mentor response synthesis with explicit conflict disclosure.
+  </p>
+  <p>
+    <a href="https://www.djangoproject.com/"><img src="https://img.shields.io/badge/Django-4.2-092E20?style=flat-square&logo=django&logoColor=white" alt="Django 4.2" /></a>
+    <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-18-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 18" /></a>
+    <a href="https://neo4j.com/"><img src="https://img.shields.io/badge/Neo4j-5-014063?style=flat-square&logo=neo4j&logoColor=white" alt="Neo4j 5" /></a>
+    <a href="https://docs.celeryq.dev/"><img src="https://img.shields.io/badge/Celery-5-37814A?style=flat-square&logo=celery&logoColor=white" alt="Celery 5" /></a>
+    <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Google_Gemini-GenAI-1A73E8?style=flat-square&logo=google&logoColor=white" alt="Google Gemini" /></a>
+  </p>
 </div>
 
+## Overview
+
+Peer mentorship in academic settings breaks down when domain knowledge is fragmented across ad-hoc chats, mentor credibility is opaque, and multiple seniors give conflicting guidance without context.
+
+Orbis addresses this with a structured query and mentorship workflow:
+
+1. **Structured discovery**: Academic and technical domains are modeled in a Neo4j graph paired with vector embeddings so queries and mentor profiles connect across related topics and aliases.
+2. **Provisional grounding with human escalation**: Submitted questions receive an optional retrieval-augmented provisional draft before being routed to matched, available seniors.
+3. **Trust-weighted synthesis and transparency**: Senior responses are weighted by a composite trust score and cross-checked for semantic disagreements, surfacing both consensus points and conflicting advice to the student.
+
 ---
 
-## 📌 Problem Statement
+## Core Capabilities
 
-Students entering college often struggle to find reliable, domain-specific guidance. Traditional mentoring programs suffer from poor matching, inconsistent quality, and information overload. **Orbis** solves this by building an intelligent, trust-scored peer mentoring network — where seniors' advice is weighted by verified achievements and past track records, queries are augmented by AI, and conflicts across multiple mentors are surfaced transparently.
-
----
-
-## ✨ Key Features
-
-| Feature | Description |
+| Area | Implemented Behavior |
 |---|---|
-| **🔐 Google OAuth + JWT Auth** | Secure sign-in with Google, role-based access (Student / Senior), refresh-token rotation with blacklisting |
-| **👤 Rich User Profiles** | Achievement tracking, domain tagging, experience levels, and availability management |
-| **🧠 AI-Powered Query Pipeline** | Submit questions → get instant provisional answers from Google Gemini → route to matched seniors → synthesise final advice |
-| **🤝 Intelligent Mentor Matching** | 2-hop graph traversal on Neo4j + Pinecone embedding similarity to surface the best-fit seniors and peers |
-| **⚖️ Trust Score Engine** | Multi-factor trust score (consistency, alignment, follow-through, achievement weight) to rank advice quality |
-| **⚔️ Conflict Detection** | Automatically detects disagreements across senior responses and highlights areas of consensus |
-| **💬 Direct Messaging** | Real-time 1-on-1 conversations between students and seniors with request/accept flow |
-| **📅 Adaptive Scheduler** | Celery-powered load balancing, cold-start broadcasting, and fair query distribution |
-| **🌐 Domain Graph** | Neo4j-backed knowledge graph of academic/career domains with embedding-based linking via Pinecone |
+| **Authentication and Profiles** | Domain-restricted registration and login (`@iitj.ac.in`), optional Google OAuth 2.0 ID-token verification, SimpleJWT with refresh-token rotation and blacklisting, role separation (`STUDENT` / `SENIOR`), mandatory senior onboarding, and achievement tracking with proof URLs. |
+| **Domain Knowledge Graph** | Neo4j-backed `DomainNode` and `UserNode` relationships (`INTERESTED_IN`, `EXPERIENCED_IN`, `MENTORED_BY`), alias resolution, and vector indexing via Pinecone. |
+| **Mentor and Peer Matching** | Two-hop Neo4j traversal ranking available mentors by trust score and active load, plus shared-domain peer matching. Degrades to querying active SQL senior records when Neo4j is offline. |
+| **Query Orchestration Pipeline** | Multi-stage lifecycle (`PENDING` -> `IN_PROGRESS` -> `RESOLVED`): embedding generation, pending-query clustering, provisional RAG draft, senior assignment dispatch, predicted follow-up FAQs, and student or deadline-triggered finalization. |
+| **Trust Scoring and Conflict Detection** | Linear 5-factor trust computation (student feedback EMA, follow-through success rate, decay-adjusted response consistency, majority alignment, and verified achievements) plus cosine-similarity anomaly flagging and LLM consensus/disagreement extraction. |
+| **Real-Time Updates and Messaging** | Authenticated WebSocket channel (`ws/live/<uuid:user_id>/`) pushing query updates and assignment alerts, alongside a request/accept 1-on-1 direct messaging workflow with optional AI-drafted intro messages. |
+| **Scheduling and Analytics** | Celery Beat periodic finalization of expired query deadlines, overload task redistribution, cold-start broadcasting when initial matching yields too few mentors, and admin analytics (`/api/analytics/platform/`) backed by an audit `Event` table. |
 
 ---
 
-## 🏗️ Architecture
+## System Architecture
 
+```mermaid
+flowchart LR
+    Client["React 18 + Vite SPA<br/>(Zustand, React Query, Router)"]
+    Proxy["Nginx / Vite Dev Proxy"]
+    API["Django 4.2 + DRF<br/>Daphne ASGI"]
+    WS["Django Channels<br/>JWT WebSocket Middleware"]
+    Workers["Celery Workers & Beat<br/>(default, embedding_queue, llm_queue)"]
+
+    SQL[("PostgreSQL 16 + PgBouncer<br/>or SQLite (Dev)")]
+    Redis[("Redis 7<br/>Broker, Cache, Channel Layer")]
+    Neo4j[("Neo4j 5<br/>Domain & Mentorship Graph")]
+    Pinecone[("Pinecone<br/>Vector Index")]
+    Gemini["Google Gemini API<br/>(google-genai)"]
+
+    Client -->|HTTP + Bearer JWT| Proxy
+    Client -->|WebSocket + JWT| Proxy
+    Proxy --> API
+    Proxy --> WS
+    API --> SQL
+    API --> Redis
+    API --> Neo4j
+    API -.->|Async Chains| Workers
+    WS <--> Redis
+    Workers --> SQL
+    Workers --> Redis
+    Workers --> Neo4j
+    Workers --> Pinecone
+    Workers --> Gemini
 ```
-┌──────────────────────────────────────────────────────────────────┐
-│                        React 18 + Vite                          │
-│               Zustand State │ React Router │ Axios              │
-└────────────────────────────┬─────────────────────────────────────┘
-                             │  REST API (JWT)
-┌────────────────────────────▼─────────────────────────────────────┐
-│                  Django 4.2 + DRF Backend                        │
-│                                                                  │
-│  ┌────────────┐ ┌──────────────┐ ┌───────────────────────────┐   │
-│  │ Auth       │ │ User Profile │ │ Domain Management         │   │
-│  │ Service    │ │ Service      │ │ Service (Neo4j + Pinecone)│   │
-│  └────────────┘ └──────────────┘ └───────────────────────────┘   │
-│  ┌────────────────┐ ┌──────────────┐ ┌────────────────────────┐  │
-│  │ Mentor Matching│ │ Trust Score  │ │ Query Orchestrator     │  │
-│  │ Service        │ │ Service      │ │ + AI Services (Gemini) │  │
-│  └────────────────┘ └──────────────┘ └────────────────────────┘  │
-│  ┌────────────────────┐ ┌────────────────────────────────────┐   │
-│  │ Direct Messaging   │ │ Adaptive Scheduler (Celery+Redis) │   │
-│  │ Service            │ │                                    │   │
-│  └────────────────────┘ └────────────────────────────────────┘   │
-└──────────────────────────────────────────────────────────────────┘
-         │              │               │
-    ┌────▼───┐    ┌─────▼────┐    ┌─────▼────┐
-    │ SQLite │    │  Neo4j   │    │ Pinecone │
-    │ / PgSQL│    │  Aura    │    │ (Vector) │
-    └────────┘    └──────────┘    └──────────┘
-```
 
-### Tech Stack
+### Key Architectural Decisions
 
-| Layer | Technology |
+- **Ownership and service isolation**: Public views derive actor identity strictly from `request.user` and reject body-level user-ID spoofing on queries, mentor matching, domains, ratings, and direct messages. Service-to-service endpoints under `/internal/*` authenticate exclusively via a constant-time `X-Internal-Secret` check and fail closed when unconfigured.
+- **Lazy external client initialization**: `RAGEngine`, `LLMSynthesizer`, `IntroMessageGenerator`, and `EmbeddingGenerator` initialize external clients lazily so read-only endpoints and non-AI workflows do not fail when optional credentials are absent.
+- **Honest local degradation**: When `DEBUG=True` and `LOCAL_DEMO_MODE=True`, Celery tasks can execute eagerly without Redis, Channels/cache switch to in-memory backends, mentor lookup falls back to SQL queries, and Gemini/Neo4j-only mutations return empty provisional drafts or controlled `503` responses rather than fabricated outputs.
+
+---
+
+## Technology Stack
+
+| Category | Technologies Verified in Repository |
 |---|---|
-| **Frontend** | React 18, Vite 5, Zustand, React Router 6, Axios |
-| **Backend** | Django 4.2, Django REST Framework, SimpleJWT |
-| **Graph DB** | Neo4j 5 Aura (via neomodel) |
-| **Vector DB** | Pinecone |
-| **SQL DB** | SQLite (dev) / PostgreSQL 16 (prod) |
-| **Task Queue** | Celery 5 + Redis |
-| **AI / LLM** | Google Gemini (via `google-genai`) |
-| **Auth** | Google OAuth 2.0, JWT (access + refresh) |
-| **Embeddings** | Sentence Transformers |
+| **Frontend** | React 18, Vite 5, React Router 6, Zustand 4, TanStack React Query 5, Axios, React Markdown 10, OGL |
+| **Backend** | Python 3.11, Django 4.2, Django REST Framework 3, SimpleJWT, `django-cors-headers`, `google-auth` |
+| **Database and Storage** | PostgreSQL 16 (`psycopg2-binary`), PgBouncer, SQLite (development), Neo4j 5 (`neomodel`), Pinecone (`pinecone-client`) |
+| **Realtime Communication** | Daphne 4 ASGI server, Django Channels 4, `channels-redis` |
+| **Task Processing** | Celery 5 (dedicated `default`, `embedding_queue`, and `llm_queue` queues + Celery Beat), Redis 7 |
+| **AI and Retrieval** | Google Gemini (`google-genai`, `gemini-2.5-flash`), Sentence Transformers (`intfloat/e5-base-v2`), NumPy |
+| **Infrastructure and Observability** | Docker & Docker Compose, Nginx 1.27, Prometheus client (`prometheus-client`), OpenTelemetry Django instrumentation |
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
-```
-orbis/
-├── backend/                        # Django project root
-│   ├── orbis/                      # Django settings, URLs, WSGI, ASGI, Celery
-│   │   ├── settings.py
-│   │   ├── urls.py
-│   │   ├── asgi.py
-│   │   ├── celery.py
-│   │   └── wsgi.py
-│   ├── apps/                       # Microservice-style Django apps
-│   │   ├── auth_service/           # User registration, Google OAuth, JWT
-│   │   ├── user_profile_service/   # Profiles, achievements, experience levels
-│   │   ├── domain_management_service/  # Neo4j domain graph + Pinecone embeddings
-│   │   ├── mentor_matching_service/    # 2-hop graph matching engine
-│   │   ├── trust_score_service/    # Multi-factor trust scoring
-│   │   ├── query_orchestrator/     # Query lifecycle management
-│   │   ├── ai_services/           # Gemini RAG engine, conflict detection
-│   │   ├── adaptive_scheduler_service/ # Celery load-balancing tasks
-│   │   ├── direct_messaging_service/   # 1-on-1 DM with request/accept
-│   │   ├── realtime/              # Django Channels WebSocket consumers
-│   │   └── analytics/             # Event tracking and metrics endpoints
-│   ├── manage.py
-│   ├── requirements.txt
-│   └── seed_neo4j.py              # Graph database seeding script
-├── frontend/                       # React + Vite SPA
-│   ├── src/
-│   │   ├── api/                   # Axios API modules (auth, query, messaging…)
-│   │   ├── store/                 # Zustand stores (authStore, queryStore)
-│   │   ├── pages/                 # Route-level views
-│   │   │   ├── AuthPage.jsx       # Login / Register
-│   │   │   ├── StudentDashboard.jsx
-│   │   │   ├── SeniorDashboard.jsx
-│   │   │   ├── ProfilePage.jsx
-│   │   │   ├── QueryPage.jsx      # AI-powered Q&A interface
-│   │   │   ├── MentorMatchPage.jsx
-│   │   │   ├── MessagingPage.jsx
-│   │   │   ├── SeniorInboxPage.jsx
-│   │   │   └── SeniorOnboardingPage.jsx
-│   │   └── components/            # Reusable UI components
-│   │       ├── Navbar.jsx
-│   │       ├── QueryCard.jsx
-│   │       ├── MentorCard.jsx
-│   │       ├── PeerCard.jsx
-│   │       ├── TrustScoreBadge.jsx
-│   │       ├── ConflictAlert.jsx
-│   │       ├── ProvisionalAnswerBox.jsx
-│   │       └── Aurora.jsx         # Background visual effects
-│   ├── package.json
-│   └── vite.config.js
-└── shared/
-    └── schemas.md                 # JSON API contracts
+```text
+Orbis/
+├── docker-compose.yml                   # Multi-service production topology
+├── .gitignore
+├── README.md
+├── nginx/
+│   └── nginx.conf                       # Rate-limited reverse proxy & WebSocket routing
+└── orbis/
+    ├── backend/
+    │   ├── Dockerfile                   # Python 3.11 runtime image
+    │   ├── manage.py
+    │   ├── pytest.ini
+    │   ├── requirements.txt
+    │   ├── .env.example
+    │   ├── seed_neo4j.py                # Optional Neo4j seed script
+    │   ├── orbis/                       # Core project config (settings, urls, asgi, wsgi, celery)
+    │   ├── apps/
+    │   │   ├── auth_service/            # User model, OAuth, JWT, achievements, TrustMetrics
+    │   │   ├── user_profile_service/    # Profiles and senior onboarding
+    │   │   ├── domain_management_service/ # Neo4j DomainNode CRUD & semantic linking
+    │   │   ├── mentor_matching_service/ # Graph traversal mentor & peer matchers
+    │   │   ├── trust_score_service/     # Multi-factor trust score calculation
+    │   │   ├── query_orchestrator/      # Query models, clustering, tasks, API views
+    │   │   ├── ai_services/             # EmbeddingGenerator, RAG, conflict engine, synthesizer
+    │   │   ├── adaptive_scheduler_service/ # Queue inspection, redistribution, cold-start tasks
+    │   │   ├── direct_messaging_service/ # ChatRequest & DirectMessage endpoints + intro generator
+    │   │   ├── realtime/                # JWT WebSocket middleware & OrbisLiveConsumer
+    │   │   ├── analytics/               # Platform KPIs and Event persistence
+    │   │   └── core/                    # Internal auth, cache, pagination, circuit breaker, metrics
+    │   └── tests/
+    │       ├── test_security_and_models.py
+    │       └── test_local_demo_mode.py
+    ├── frontend/
+    │   ├── index.html
+    │   ├── package.json
+    │   ├── package-lock.json
+    │   ├── vite.config.js               # Dev server (:3000) & /api proxy to :8000
+    │   ├── public/
+    │   └── src/
+    │       ├── api/                     # Axios client + service API modules
+    │       ├── store/                   # Zustand auth & query stores
+    │       ├── components/              # Layout, cards, conflict & provisional UI widgets
+    │       └── pages/                   # Auth, Dashboards, Query, Match, Inbox, DM, Profile, Onboarding
+    └── shared/
+        ├── auth_user_api_contract_v1.md
+        └── schemas.md                   # Shared JSON API contracts
 ```
 
 ---
 
-## 🚀 Quick Start (Local Demo Mode vs. Production)
-
-Orbis can run **independently in Local Demo Mode** using SQLite and in-process fallbacks without requiring external accounts or API keys for Redis, PostgreSQL, Neo4j, Pinecone, Gemini, or Google OAuth.
+## Getting Started
 
 ### Prerequisites
 
-- **Python 3.11** (recommended; matches `orbis/backend/Dockerfile`)
+- **Python 3.11** (matches `orbis/backend/Dockerfile`)
 - **Node.js 18+** and **npm**
-- *Optional (for full production functionality)*: PostgreSQL 16 + PgBouncer, Redis 7, Neo4j 5 / Aura, Pinecone, Google Gemini API key, Google OAuth Client ID
+- **Optional (full production topology):** PostgreSQL 16 + PgBouncer, Redis 7, Neo4j 5, Pinecone, Google Gemini API key, Google OAuth 2.0 Client ID
 
-### 1. Backend Setup (Python 3.11 + SQLite Local Demo)
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/KeshavSwami04/Orbis.git
+cd Orbis
+```
+
+### 2. Backend Setup (Local SQLite Demo Mode)
+
+Create a Python 3.11 virtual environment, install dependencies, and copy the environment template:
 
 ```bash
 cd orbis/backend
 python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# Linux/macOS:
+source .venv/bin/activate
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
 
 pip install -r requirements.txt
 cp .env.example .env
 ```
 
-For an independent local demo (no external credentials or services), set these values in `orbis/backend/.env`:
+Update `orbis/backend/.env` with freshly generated local secrets for standalone execution without Redis, PostgreSQL, Neo4j, Pinecone, or Gemini:
 
 ```env
-SECRET_KEY=<generate-a-long-random-secret>
-INTERNAL_SECRET=<generate-a-long-random-internal-secret>
+SECRET_KEY=replace-with-a-long-random-secret
+INTERNAL_SECRET=replace-with-a-long-random-internal-secret
 DEBUG=True
 LOCAL_DEMO_MODE=True
 USE_SQLITE=True
@@ -176,140 +191,121 @@ ALLOWED_HOSTS=localhost,127.0.0.1
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 ```
 
-Apply SQLite migrations and start the ASGI development server:
+Run database migrations and start the ASGI development server:
 
 ```bash
 python manage.py migrate
 python manage.py runserver 127.0.0.1:8000
 ```
 
-> Note: Standard email registration and login require an `@iitj.ac.in` email address and a password of at least 8 characters.
+> Registration and email login require an `@iitj.ac.in` email address and a password of at least 8 characters.
 
-### 2. Frontend Setup (React 18 + Vite)
+### 3. Frontend Setup
+
+In a separate terminal:
 
 ```bash
 cd orbis/frontend
 npm ci
-npm run dev                     # Starts at http://localhost:3000 (proxies /api to :8000)
+npm run dev
 ```
 
-### 3. Production / Full Infrastructure Mode
+The Vite development server starts at `http://localhost:3000` (or `http://127.0.0.1:3000`) and proxies `/api` and `/internal` requests to `http://localhost:8000`.
 
-When `DEBUG=False` (default in production):
-- `SECRET_KEY`, `INTERNAL_SECRET`, `POSTGRES_PASSWORD`, and explicit `ALLOWED_HOSTS` are **required** (missing values fail fast with `ImproperlyConfigured`).
-- `LOCAL_DEMO_MODE` and `CELERY_TASK_ALWAYS_EAGER` are forced `False`.
-- Run Celery workers and Beat alongside `docker-compose.yml`:
+### 4. Production Container Topology
+
+`docker-compose.yml` defines the full stack (`postgres`, `pgbouncer`, `redis`, `backend` via Daphne, three queue-specific Celery workers, `celery-beat`, and `nginx`). When deploying with `DEBUG=False`:
+
+- Build frontend static assets before serving via Nginx (`cd orbis/frontend && npm run build`).
+- Populate `orbis/backend/.env` with PostgreSQL, Redis, and external service credentials.
+- Ensure `POSTGRES_PASSWORD`, `SECRET_KEY`, `INTERNAL_SECRET`, and explicit `ALLOWED_HOSTS` are set; startup raises `ImproperlyConfigured` if required production secrets are missing.
+
+---
+
+## Configuration
+
+All backend environment variables are documented in [`orbis/backend/.env.example`](orbis/backend/.env.example). Never commit populated `.env` files.
+
+| Category | Variables | Purpose |
+|---|---|---|
+| **Core & Security** | `SECRET_KEY`, `DEBUG`, `LOCAL_DEMO_MODE`, `ALLOWED_HOSTS`, `CORS_ALLOW_ALL_ORIGINS`, `CORS_ALLOWED_ORIGINS` | Django security posture, strict host allowlisting, and local development flags (`LOCAL_DEMO_MODE` is ignored unless `DEBUG=True`). |
+| **Database** | `USE_SQLITE`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT` | Selects SQLite for local dev or PostgreSQL via PgBouncer (`6432`) in containerized deployments. |
+| **Broker & Realtime** | `REDIS_URL`, `CACHE_REDIS_URL`, `CHANNELS_REDIS_URL`, `CELERY_TASK_ALWAYS_EAGER` | Configures Celery broker/results, Django cache, and Channels layer (falls back to `LocMemCache` / `InMemoryChannelLayer` / eager Celery when `LOCAL_DEMO_MODE=True`). |
+| **Internal Service Auth** | `INTERNAL_SECRET`, `INTERNAL_SERVICE_BASE_URL` | Shared secret verified via `X-Internal-Secret` on `/internal/*` endpoints. |
+| **Graph, Vector & AI** | `NEO4J_SCHEME`, `NEO4J_HOST`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `NEO4J_DATABASE`, `PINECONE_API_KEY`, `PINECONE_ENV`, `PINECONE_INDEX`, `GEMINI_API_KEY` | Connection credentials and index targets for graph matching, semantic embeddings, RAG, and synthesis. |
+| **OAuth** | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_IDS` | Allowed Google OAuth client IDs for backend ID-token verification. |
+| **Frontend (Vite)** | `VITE_API_BASE_URL`, `VITE_GOOGLE_CLIENT_ID` | Optional API origin override and Google Sign-In client ID for the SPA build. |
+
+<details>
+<summary>API Route Map (see <code>orbis/shared/schemas.md</code> for JSON contracts)</summary>
+
+| Prefix | Django App | Responsibility |
+|---|---|---|
+| `api/auth/` | `auth_service` | Register, login, Google OAuth, token refresh, logout blacklist |
+| `api/profile/` | `user_profile_service` | Profile CRUD, achievements, senior onboarding |
+| `api/domains/` | `domain_management_service` | Domain creation, user domain linking, semantic matching |
+| `api/` | `mentor_matching_service` | Mentor discovery (`find`) and peer discovery |
+| `api/query/` | `query_orchestrator` | Query submission, status, senior responses, FAQs, finalization, ratings |
+| `api/scheduler/` | `adaptive_scheduler_service` | Scheduler health and active/pending queue metrics |
+| `api/dm/` | `direct_messaging_service` | DM initiation, accept/reject flow, message threads |
+| `api/analytics/` | `analytics` | Admin-only platform KPIs and 7-day domain/conflict summary |
+| `internal/trust-score/` | `trust_score_service` | Internal trust-score recalculation (`X-Internal-Secret`) |
+| `internal/users/` | `auth_service` | Internal user lookups & load updates (`X-Internal-Secret`) |
+| `internal/profile/` | `user_profile_service` | Internal profile lookups (`X-Internal-Secret`) |
+| `ws/live/<uuid:user_id>/` | `realtime` | Authenticated WebSocket updates scoped to `request.user` |
+
+</details>
+
+---
+
+## Testing and Verification
+
+### Backend Checks
+
+From `orbis/backend` inside the Python 3.11 virtual environment:
 
 ```bash
-cd orbis/backend
-celery -A orbis worker -Q default,embedding_queue,llm_queue --loglevel=info
-celery -A orbis beat --loglevel=info
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python -m pytest -v
 ```
 
-### Real Functionality vs. Development-Only Fallbacks
+`pytest.ini` discovers the isolated test suite under [`orbis/backend/tests/`](orbis/backend/tests):
 
-| Capability | Full Production Mode | Local Demo Mode (`LOCAL_DEMO_MODE=True`, no keys) |
-|---|---|---|
-| **Auth, Profiles, Roles, Onboarding** | PostgreSQL + JWT | **Real** (SQLite + JWT) |
-| **1-on-1 Direct Messaging** | PostgreSQL + Gemini intros | **Real** (SQLite + template intro fallback when `GEMINI_API_KEY` is unset) |
-| **Mentor Discovery** | Neo4j 2-hop graph traversal | **Degraded fallback** — queries real SQLite `SENIOR` users (`availability=True`) |
-| **Query Submission** | Async Celery + Redis + Embeddings + Gemini + Neo4j | **Dev-only eager execution** — saves real `Query` & SQLite senior assignments without Redis; skips vector clustering |
-| **AI Provisional Answers & Final Synthesis** | Google Gemini + Pinecone RAG | **Disabled honestly** — returns empty provisional answer / `503` when `GEMINI_API_KEY` is missing (never faked) |
-| **Domain Graph Creation (`POST /api/domains/add/`)** | Neo4j + Pinecone | **Unavailable (`503`)** when Neo4j is offline |
-| **Caching & WebSockets** | Redis (`RedisCache` / `RedisChannelLayer`) | **Dev-only in-memory** (`LocMemCache` / `InMemoryChannelLayer`) |
+- [`test_security_and_models.py`](orbis/backend/tests/test_security_and_models.py) — Achievement/User model index validation, student and senior IDOR checks, DM sender verification, `X-Internal-Secret` fail-closed enforcement, WebSocket JWT authentication/channel ownership checks, lazy Gemini initialization, and mocked scheduler task logic.
+- [`test_local_demo_mode.py`](orbis/backend/tests/test_local_demo_mode.py) — Local demo query submission, SQLite fallback assignment, controlled `503` responses when Neo4j or Gemini are absent, and verification that Pinecone unavailability never fabricates similarity hits.
 
----
+All **23 tests** in this suite pass using SQLite and mocks for external services. Root-level standalone scripts (`test_neo4j.py`, `test_ai_services.py`, `test_query_orchestrator.py`, `test_user_profile_service.py`) are manual integration scripts excluded from automatic `pytest` discovery (`test_neo4j.py` additionally requires an explicit opt-in flag because it clears the target Neo4j instance).
 
-## 🔗 API Endpoints
+### Frontend Build
 
-| Prefix | Service | Description |
-|---|---|---|
-| `api/auth/` | Auth Service | Register, login, Google OAuth, token refresh |
-| `api/profile/` | User Profile | CRUD profiles, achievements, senior onboarding |
-| `api/domains/` | Domain Management | Domain graph queries, embedding-based linking |
-| `api/` | Mentor Matching | Find mentors & peers (graph + vector search) |
-| `api/query/` | Query Orchestrator | Submit queries, track status, mentor responses, synthesis |
-| `api/scheduler/` | Adaptive Scheduler | Load balancing, cold-start broadcast, status |
-| `api/dm/` | Direct Messaging | Send/receive messages, manage conversations |
-| `internal/trust-score/` | Trust Score | Internal trust score computation (`X-Internal-Secret`) |
-| `internal/users/` | Internal Auth | Service-to-service user lookups (`X-Internal-Secret`) |
-| `internal/profile/` | Internal Profile | Service-to-service profile lookups (`X-Internal-Secret`) |
-
-> Full JSON schemas for all requests/responses are documented in [`orbis/shared/schemas.md`](orbis/shared/schemas.md).
-
----
-
-## 🧪 Testing
+From `orbis/frontend`:
 
 ```bash
-cd orbis/backend
-pytest -v
+npm ci
+npm run build
 ```
 
-`pytest.ini` targets the isolated Django test suite under `orbis/backend/tests/` (`test_security_and_models.py`, `test_local_demo_mode.py`) using SQLite and mocks for external services. Legacy imperative scripts (`test_neo4j.py`, etc.) are excluded from automatic discovery and require explicit opt-in flags.
+---
+
+## Development Notes and Integration Requirements
+
+| Feature | Local Demo Mode (`LOCAL_DEMO_MODE=True`, No External Keys) | Full Infrastructure Mode (`DEBUG=False`) |
+|---|---|---|
+| **Auth, JWT, Profiles, Onboarding** | Functional on SQLite | Functional on PostgreSQL + PgBouncer |
+| **Direct Messaging Threads** | Functional on SQLite; uses plain-text template intro when `GEMINI_API_KEY` is unset | Uses Gemini-generated intros when configured |
+| **Mentor Discovery** | Falls back to querying available `SENIOR` records in SQLite | Performs Neo4j 2-hop graph traversal weighted by trust score |
+| **Query Submission & Routing** | Executes pipeline eagerly in-process without Redis; skips vector clustering when Pinecone/e5-base-v2 are disabled | Dispatched asynchronously across Celery queues + Redis |
+| **Provisional RAG & Final Synthesis** | Disabled when `GEMINI_API_KEY` is absent (empty provisional draft; finalization returns HTTP `503`) | Uses Pinecone retrieval + `google-genai` (`gemini-2.5-flash`) + conflict extraction |
+| **Domain Graph Writes** | Returns controlled HTTP `503` when Neo4j is unreachable | Persists `DomainNode` entries and Pinecone embeddings |
+| **WebSockets & Cache** | In-memory (`InMemoryChannelLayer`, `LocMemCache`) — single-process only | Backed by Redis across workers |
+
+In local demo runs where Neo4j is completely unconfigured without test mocks, `neomodel` query attempts inside `MentorMatchingEngine` wait on the default Neo4j socket timeout before falling back to SQLite seniors.
 
 ---
 
-## 🔐 Environment Variables
+## Future Scope
 
-| Variable | Description |
-|---|---|
-| `SECRET_KEY` | Django secret key (required when `DEBUG=False`) |
-| `DEBUG` | Enable debug mode (`True` / `False`, default `False`) |
-| `LOCAL_DEMO_MODE` | Dev-only in-memory/eager fallback when `DEBUG=True` (never active when `DEBUG=False`) |
-| `USE_SQLITE` | Use local SQLite (`True`) instead of PostgreSQL (`False`) |
-| `CELERY_TASK_ALWAYS_EAGER` | Run Celery tasks synchronously in dev when Redis is absent |
-| `NEO4J_HOST` / `NEO4J_USERNAME` / `NEO4J_PASSWORD` | Neo4j connection settings |
-| `PINECONE_API_KEY` / `PINECONE_INDEX` | Pinecone vector DB settings |
-| `GEMINI_API_KEY` | Google Gemini API key |
-| `GOOGLE_OAUTH_CLIENT_ID` | Google OAuth client ID |
-| `REDIS_URL` | Redis connection URL (Celery, cache, Channels) |
-| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | PostgreSQL credentials (prod) |
-| `INTERNAL_SECRET` | Shared secret for `/internal/` service-to-service auth (`X-Internal-Secret`) |
-
----
-
-## 🛠️ How It Works
-
-### Query Lifecycle
-
-```mermaid
-sequenceDiagram
-    participant S as Student
-    participant QO as Query Orchestrator
-    participant AI as AI Services (Gemini)
-    participant MM as Mentor Matching
-    participant Sr as Senior(s)
-    participant TS as Trust Score
-
-    S->>QO: Submit query
-    QO->>AI: Generate provisional answer (RAG)
-    AI-->>QO: Provisional answer + follow-up questions
-    QO->>MM: Find matching seniors
-    MM-->>QO: Matched senior list
-    QO->>Sr: Route query to seniors
-    Sr->>QO: Submit advice + follow-up answers
-    QO->>TS: Fetch trust scores
-    TS-->>QO: Senior weights
-    QO->>AI: Synthesise final answer (conflict detection)
-    AI-->>QO: Final answer + agreements/disagreements
-    QO-->>S: Deliver final advice
-```
-
-### Mentor Matching Algorithm
-
-1. **Domain Linking** — Student's query domain is embedded via Sentence Transformers and matched against the Pinecone vector index
-2. **Graph Traversal** — 2-hop traversal on the Neo4j domain graph to find seniors with related expertise
-3. **Trust-Weighted Ranking** — Candidates are ranked by composite trust score (consistency × alignment × follow-through × achievement weight)
-4. **Load Balancing** — Adaptive scheduler ensures fair distribution; cold-start broadcasting is used when no seniors are immediately available
-
----
-
-## 👥 Roles
-
-| Role | Capabilities |
-|---|---|
-| **Student** | Ask questions, view AI answers, browse mentors/peers, message seniors, track profile |
-| **Senior** | Receive routed queries, submit advice, manage availability, onboard with domains, accept DM requests |
-
----
+- Make allowed institutional email domains configurable via environment settings rather than fixed to `@iitj.ac.in`.
+- Add dedicated moderation endpoints and UI controls for verifying senior achievement proof URLs (`Achievement.verified`).
+- Add CI container workflows executing end-to-end integration tests against ephemeral PostgreSQL, Redis, and Neo4j services.
