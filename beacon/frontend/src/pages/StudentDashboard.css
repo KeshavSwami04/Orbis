@@ -1,0 +1,74 @@
+/* ============================================================
+   Orbis Student Dashboard — Clean SaaS Workspace
+   ============================================================ */
+
+.sd-welcome-card {
+    background:
+        radial-gradient(circle at 90% 15%, rgba(99, 102, 241, 0.16), transparent 45%),
+        radial-gradient(circle at 15% 95%, rgba(34, 211, 238, 0.08), transparent 45%),
+        var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.sd-welcome-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-heading);
+    margin: 6px 0 6px;
+}
+
+.sd-welcome-desc {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    max-width: 580px;
+    margin: 0;
+}
+
+.sd-hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.sd-domain-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.sd-add-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.sd-discovery-card {
+    background:
+        linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(34, 211, 238, 0.05) 100%),
+        var(--bg-card);
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.sd-action-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}

@@ -1,0 +1,97 @@
+/* ============================================================
+   Orbis Page Shell — Clean SaaS header + workspace container
+   ============================================================ */
+
+.fx-page {
+    min-height: 100%;
+    background: transparent;
+}
+
+.fx-hero {
+    border-bottom: 1px solid var(--border-subtle);
+    background: linear-gradient(180deg, rgba(17, 24, 39, 0.72) 0%, rgba(7, 11, 20, 0) 100%);
+}
+
+.fx-hero-content {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 28px 24px 22px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.fx-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    margin-bottom: 6px;
+}
+
+.fx-heading {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text-heading);
+    margin: 0;
+}
+
+.fx-tagline {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin: 6px 0 0;
+    max-width: 640px;
+}
+
+.fx-content {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+}
+
+.fx-glass {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.2s ease;
+}
+
+.fx-glass:hover {
+    border-color: var(--border-medium);
+}
+
+.fx-section-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text-heading);
+    margin-bottom: 14px;
+    letter-spacing: -0.01em;
+}
+
+.fx-reveal {
+    opacity: 1;
+}
+
+@media (max-width: 720px) {
+    .fx-hero-content {
+        padding: 20px 16px 16px;
+    }
+
+    .fx-content {
+        padding: 18px 16px 36px;
+    }
+
+    .fx-glass {
+        padding: 16px;
+    }
+}
